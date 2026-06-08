@@ -1,0 +1,17 @@
+{
+  "name": "StyleApp Salon",
+  "short_name": "StyleApp",
+  "description": "App de gestión y reserva de citas para peluquerías",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#7c3aed",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2921/2921226.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

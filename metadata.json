@@ -1,0 +1,6 @@
+{
+  "name": "StyleApp Salon - Hair & Beauty Booking",
+  "description": "A comprehensive salon management platform with mobile-first booking, employee scheduling, and an administrative dashboard.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": []
+}

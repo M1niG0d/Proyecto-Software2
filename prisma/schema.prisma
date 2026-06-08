@@ -1,0 +1,104 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            String        @id @default(uuid())
+  email         String        @unique
+  password      String
+  name          String
+  role          String        @default("CLIENT") // CLIENT, ADMIN, EMPLOYEE
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  appointments  Appointment[] @relation("ClientAppointments")
+  employeeInfo  Employee?
+  reviews       Review[]      @relation("ClientReviews")
+}
+
+model Employee {
+  id           String        @id @default(uuid())
+  bio          String?
+  profileImage String? @db.LongText
+  reviews      Review[]        @relation("EmployeeReviews") 
+  userId       String        @unique
+  user         User          @relation(fields: [userId], references: [id])
+  specialty    String
+  schedules    Schedule[]
+  portfolio    PortfolioItem[]
+  appointments Appointment[] @relation("EmployeeAppointments")
+}
+
+model Service {
+  id           String        @id @default(uuid())
+  name         String
+  description  String
+  duration     Int           // in minutes
+  price        Float
+  image        String? @db.LongText
+  appointments Appointment[]
+}
+
+model Appointment {
+  id          String   @id @default(uuid())
+  dateTime    DateTime
+  status      String   @default("PENDING") // PENDING, CONFIRMED, COMPLETED, CANCELLED
+  notes       String?
+  
+  clientId    String
+  client      User     @relation("ClientAppointments", fields: [clientId], references: [id])
+  location    String?  // Para la dirección escrita
+  latitude    Float?   // Para la coordenada GPS
+  longitude   Float?   // Para la coordenada GPS
+  employeeId  String
+  employee    Employee @relation("EmployeeAppointments", fields: [employeeId], references: [id])
+  
+  serviceId   String
+  service     Service  @relation(fields: [serviceId], references: [id])
+  review      Review? 
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model Schedule {
+  id          String   @id @default(uuid())
+  dayOfWeek   Int      // 0-6 (Sunday to Saturday)
+  startTime   String   // "09:00"
+  endTime     String   // "18:00"
+  
+  employeeId  String
+  employee    Employee @relation(fields: [employeeId], references: [id])
+}
+
+model PortfolioItem {
+  id          String   @id @default(uuid())
+  imageUrl    String  @db.LongText  
+  description String?
+  employeeId  String  
+  employee    Employee @relation(fields: [employeeId], references: [id])
+  createdAt   DateTime @default(now())
+}
+
+model Review {
+  id            String      @id @default(uuid())
+  rating        Int         // Calificación del 1 al 5
+  comment       String?     @db.VarChar(500) // Opinión del cliente
+  createdAt     DateTime    @default(now())
+  
+  appointmentId String      @unique
+  appointment   Appointment @relation(fields: [appointmentId], references: [id])
+  
+  clientId      String
+  client        User        @relation("ClientReviews", fields: [clientId], references: [id])
+  
+  employeeId    String
+  employee      Employee    @relation("EmployeeReviews", fields: [employeeId], references: [id])
+}
+

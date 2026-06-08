@@ -1,0 +1,56 @@
+1. Instalar Capacitor en tu proyecto
+Ejecuta estos comandos en la terminal de tu proyecto (en tu máquina local):
+code
+Bash
+# Instalar las dependencias de Capacitor
+npm install @capacitor/core @capacitor/cli @capacitor/android
+
+2. Inicializar Capacitor
+code
+Bash
+npx cap init
+App name: El nombre de tu app (ej: "StyleApp Salon").
+App ID: Un identificador único (ej: com.tusalon.app).
+Web asset directory: Escribe dist (que es donde Vite genera los archivos compilados).
+
+3. Modificar vite.config.ts (Opcional pero recomendado)
+Asegúrate de que la base sea relativa si vas a usar un APK:
+code
+TypeScript
+// vite.config.ts
+export default defineConfig({
+  plugins: [react()],
+  base: './', // Esto ayuda a que los archivos se encuentren correctamente en el celular
+});
+
+4. Generar la versión de producción web
+Antes de pasar a Android, debes compilar tu React:
+code
+Bash
+npm run build
+
+5. Agregar la plataforma Android
+code
+Bash
+npx cap add android
+
+6. Configurar la URL de tu backend
+IMPORTANTE: Para que el APK funcione, en tu archivo .env local, VITE_API_URL DEBE apuntar a la URL real de tu servidor (ej: https://tu-api.railway.app/api). Si usas localhost o /api, el celular no encontrará el servidor.
+
+7. Abrir en Android Studio para generar el APK
+code
+Bash
+npx cap open android
+Esto abrirá Android Studio. Desde ahí:
+Espera a que termine el "Gradle Sync".
+Ve al menú superior: Build > Build Bundle(s) / APK(s) > Build APK(s).
+Cuando termine, aparecerá un aviso abajo a la derecha: "APK(s) generated successfully". Haz clic en "locate" para ver el archivo .apk.
+
+Notas clave para el éxito:
+Servidor Externo: El celular no puede acceder al localhost de tu computadora. Debes subir tu backend (el archivo server.ts y la base de datos) a un servicio como Railway, Render o un VPS, y poner esa URL en el config.ts.
+HTTPS: Android bloquea conexiones http (sin S) por defecto. Intenta usar siempre https.
+Sincronización: Cada vez que hagas un cambio en el código de React, debes hacer:
+code
+Bash
+npm run build
+npx cap copy android
